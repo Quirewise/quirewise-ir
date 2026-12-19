@@ -156,7 +156,10 @@ A module has a unique dotted name. Inside a module:
   before module values/objects that need them.
 - An imported object is referenced as `alias:@symbol`. The target module must
   actually export `symbol`; otherwise decoding fails with `QWIR_E_NOT_FOUND`.
-  Imports do not load external files, plugins, or libraries.
+  Aliases are any ASCII identifier, including literal-looking words such as
+  `true`, `false`, or `hex`; a qualified `alias:@symbol` reference is
+  recognized before literal keywords. Imports do not load external files,
+  plugins, or libraries.
 - `%name` operation values are local to the module, must be unique in it, and
   must be defined before a reference. `%name` inside the operation currently
   being defined is reported as `QWIR_E_CYCLE` with a self-dependency message.
@@ -176,6 +179,9 @@ type; unknown or wrongly typed properties fail decoding. Required properties
 are checked by commit, so a syntactically valid document missing a required
 property fails with `QWIR_E_NOT_FOUND` and publishes no snapshot. There is no
 inheritance, wildcard property, or implicit property conversion.
+`link` is a contextual item keyword: it introduces a relation statement only
+when not followed by `=`, so a type that declares a property named `link` can
+still write and round-trip `link = value;` as a property.
 
 `link relation -> object-ref;` requires a host-registered relation whose
 endpoint types match the current object and target. Duplicate edges are
@@ -220,7 +226,9 @@ Generated names are:
 - blocks `$b<block-id>`, document-wide;
 - an object without a stored symbol receives `@_o<object-id>`; if that would
   collide with an existing symbol in its module, extra leading underscores are
-  added until unique. Objects that have a symbol keep it unchanged.
+  added until unique within the 255-byte identifier bound (if even the
+  longest candidate collides, encoding returns `QWIR_E_LIMIT`). Objects that
+  have a symbol keep it unchanged.
 
 Object references to a different module use `m<N>:@symbol` and require an
 import line for the target module. Value references must target an operation

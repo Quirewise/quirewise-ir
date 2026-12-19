@@ -56,7 +56,8 @@ The writer sets `required_capabilities = BASE | (BLOCKS when block_count > 0)`
 and `optional_capabilities = 0`. A file requiring an unknown capability bit, or
 missing `BASE`, returns `QWIR_E_UNSUPPORTED`. Unknown *optional* bits are
 allowed for forward-compatible readers; this prototype does not preserve them
-when re-encoding.
+when re-encoding. A file that contains `BLOCK` chunks without declaring
+`BLOCKS` in its required capabilities is corrupt.
 
 The reader accepts `header_size > 40`, skipping extension bytes before the
 directory. No extension header fields are defined in 0.1.
@@ -96,8 +97,10 @@ BLOCK payload := type_key block-raw-bytes
 
 The directory entry's `id` is the block id; `length` includes the `type_key`.
 Block ids must be positive and strictly increasing in directory order. Blocks
-are imported before graph object properties are materialized, so a block
-reference can be checked as soon as its property is read.
+are imported before graph object properties are materialized. While staging
+the graph, reference prechecks are deferred; block existence, type and range
+errors are therefore reported by the final commit validation (often with a
+zero diagnostic offset), not at the property's byte offset.
 
 ### Writer chunk order
 
@@ -238,7 +241,8 @@ The decoder first checks the 40-byte header:
 - bad magic, nonzero reserved field, invalid header size, extra input bytes
   beyond `total_size`, invalid directory range/order, reserved chunk type 0,
   wrong/duplicate graph chunk, invalid type/value markers, trailing graph
-  bytes, zero/invalid ids, or duplicate parameters: `QWIR_E_CORRUPT`;
+  bytes, zero/invalid ids, duplicate parameters, or block chunks without the
+  `BLOCKS` capability: `QWIR_E_CORRUPT`;
 - nonzero major version: `QWIR_E_VERSION`;
 - unknown required capability, missing `BASE`, nonzero header flags, unknown
   chunk flags, or unknown required chunk type: `QWIR_E_UNSUPPORTED`;
@@ -278,7 +282,7 @@ QWB 0.1 is a **prototype test format**, not a published standard:
   bits, and readers must not silently accept an unknown required feature;
 - no interoperability certification or third-party implementation claim exists
   yet. The frozen prototype fixture
-  [`tests/vectors/minimal.qwb`](../tests/vectors/minimal.qwb) (566 bytes) is
+  [`tests/vectors/minimal.qwb`](../tests/vectors/minimal.qwb) (586 bytes) is
   paired with [`minimal.qwir`](../tests/vectors/minimal.qwir) and pinned by
   `quirewise_ir_vector_test`; it exercises both codecs, every scalar value
   kind, one block, and one operation. Changing it requires an explicit

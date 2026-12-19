@@ -85,12 +85,14 @@ alive.
 `qwir_context_memory` returns a consistent-enough snapshot of counters:
 `outstanding_bytes` and `live_allocations` cover all managed allocations,
 including registry tables, type/relation names, type schemas, snapshots,
-transactions, encoded buffers and diagnostics' fixed storage (not separately
-allocated). `peak_bytes`, `allocation_requests`, `allocation_failures`,
-`free_requests`, and `memory_limit` are cumulative/configured values. At idle
-(after releasing snapshots and codec buffers) all managed bytes return to zero;
-type registry entries remain until context release, so "zero" includes
-releasing those by releasing the context.
+transactions, and encoded buffers. The diagnostic message buffer lives inside
+the fixed context header, which is uncharged and excluded from the statistics.
+`peak_bytes`, `allocation_requests`, `allocation_failures`, `free_requests`,
+and `memory_limit` are cumulative/configured values. After releasing
+snapshots, transactions and codec buffers, managed counts return to the
+post-registration baseline rather than necessarily to zero: type and relation
+registry allocations remain charged until `qwir_context_release`. If no types
+or relations were defined, that baseline is zero.
 
 `qwir_context_inject_allocation_failure(context, nth)` arms injection for the
 next managed allocation request sequence: the nth subsequent managed
@@ -314,7 +316,7 @@ does not alter published snapshots or the parent's block data.
 of `qwir_validate`, required properties, etc.) and, only if valid, allocates
 and publishes one new snapshot at the draft revision. It consumes `txn` on
 **both success and failure**; `*out_snapshot` is set to NULL on failure and
-left untouched on success. The caller must not call
+to the new snapshot (with one reference) on success. The caller must not call
 `qwir_txn_release` afterwards. A failure publishes nothing: all pre-existing
 snapshots, including the base, remain valid and unchanged; the writer slot is
 released.

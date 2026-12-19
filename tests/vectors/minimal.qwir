@@ -6,6 +6,7 @@ module org.quirewise.vector {
   @item : org.quirewise.vector:Item@1 {
     width = 10pt;
     payload = $bytes1[0, 3];
+    raw = hex "00ff";
     note = "v";
     count = 2;
     enabled = true;

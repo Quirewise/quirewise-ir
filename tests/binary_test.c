@@ -364,6 +364,11 @@ int main(void)
                                       "unknown required capability");
 
     memcpy(corrupt, encoded, encoded_size);
+    put_u32(corrupt + 16, QWIR_BINARY_CAP_BASE);
+    failures += expect_binary_failure(context, corrupt, encoded_size, QWIR_E_CORRUPT,
+                                      "blocks present without BLOCKS capability");
+
+    memcpy(corrupt, encoded, encoded_size);
     put_u32(corrupt + 20, 0x80000000u);
     CHECK_OK(qwir_binary_decode(context, corrupt, encoded_size, &optcap_result));
     CHECK_OK(qwir_validate(context, optcap_result));
@@ -390,6 +395,11 @@ int main(void)
     put_u32(corrupt + 40 + 32, QWIR_BINARY_CHUNK_GRAPH);
     failures += expect_binary_failure(context, corrupt, encoded_size, QWIR_E_CORRUPT,
                                       "duplicate graph chunk");
+
+    memcpy(corrupt, encoded, encoded_size);
+    put_u64(corrupt + 40 + 24, 1);
+    failures += expect_binary_failure(context, corrupt, encoded_size, QWIR_E_CORRUPT,
+                                      "nonzero graph chunk id");
 
     {
         uint8_t *with_trailing = (uint8_t *)malloc(encoded_size + 1);

@@ -195,6 +195,53 @@ int main(void)
     qwir_text_free(context, text);
     text = NULL;
 
+    /* "link" is contextual: a declared property named link still round-trips. */
+    {
+        QwirPropertyDecl link_property;
+        QwirTypeDecl holder_decl;
+        QwirTypeId holder_type = QWIR_TYPE_ID_NONE;
+        QwirObjectId holder_id = QWIR_OBJECT_ID_NONE;
+        QwirSnapshot *holder = NULL;
+        char *holder_text = NULL;
+        size_t holder_text_size = 0;
+        static const char holder_source[] =
+            "qwir 0.1; module main { @h : org.quirewise.test:LinkHolder@1 "
+            "{ link = \"ok\"; } }";
+        link_property.name = "link";
+        link_property.type = QWIR_TYPE_STRING;
+        link_property.flags = 0;
+        memset(&holder_decl, 0, sizeof(holder_decl));
+        holder_decl.struct_size = (uint32_t)sizeof(holder_decl);
+        holder_decl.abi_version = QWIR_ABI_VERSION;
+        holder_decl.namespace_name = "org.quirewise.test";
+        holder_decl.name = "LinkHolder";
+        holder_decl.version = 1;
+        holder_decl.kind = QWIR_TYPE_KIND_OBJECT;
+        holder_decl.properties = &link_property;
+        holder_decl.property_count = 1;
+        CHECK_OK(qwir_context_define_type(context, &holder_decl, &holder_type));
+        CHECK_OK(qwir_text_decode(context, holder_source, strlen(holder_source), &holder));
+        CHECK_OK(qwir_snapshot_find_object(holder, "main", "h", &holder_id));
+        CHECK_OK(qwir_snapshot_get_property(holder, holder_id, "link", &value));
+        CHECK(value.kind == QWIR_VALUE_STRING && value.as.string.size == 2);
+        CHECK(memcmp(value.as.string.data, "ok", 2) == 0);
+        CHECK_OK(qwir_text_encode(context, holder, &holder_text, &holder_text_size));
+        CHECK(strstr(holder_text, "link = \"ok\";") != NULL);
+        qwir_text_free(context, holder_text);
+        qwir_snapshot_release(holder);
+    }
+    /* A literal-looking import alias remains a valid qualified object ref. */
+    {
+        static const char alias_source[] =
+            "qwir 0.1; module m1 { export @i; @i : org.quirewise.test:Image@1 { data = hex \"\"; } } "
+            "module m2 { import true = \"m1\"; @d : org.quirewise.test:Drawing@1 { image = true:@i; } }";
+        QwirSnapshot *alias_snapshot = NULL;
+        CHECK_OK(qwir_text_decode(context, alias_source, strlen(alias_source), &alias_snapshot));
+        CHECK_OK(qwir_validate(context, alias_snapshot));
+        CHECK(qwir_snapshot_object_count(alias_snapshot) == 2);
+        qwir_snapshot_release(alias_snapshot);
+    }
+
     failures += expect_text_failure(context, "version", "qwir 0.2;\n", QWIR_E_VERSION);
     failures += expect_text_failure(context, "header",
                                     "qwir 0.1;\nmodule main {\n  ?\n}\n",

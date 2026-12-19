@@ -24,7 +24,7 @@ cmake --install build --prefix /some/empty/prefix
 
 On Windows with MinGW, `-G Ninja` also works from PowerShell. A static library
 is the default; pass `-DQUIREWISE_IR_BUILD_SHARED=ON` for a shared library.
-The header-only consumers of the installed package use:
+Consumers of the installed package use:
 
 ```cmake
 find_package(QuirewiseIr CONFIG REQUIRED)

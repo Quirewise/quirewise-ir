@@ -13,13 +13,15 @@ untested platforms.
 | Windows x86-64 | MinGW-w64 GCC 15.2.0, CMake 3.29.2, Ninja 1.12.0 | Shared, `Release`, warnings as errors, both codecs | 10/10 CTest passed, including installed C/C++ consumers |
 | Linux x86-64 (WSL2 Ubuntu 24.04) | GCC/G++ 13.3.0, CMake 3.28.3, GNU Make 4.3 | Static, `Release`, warnings as errors, both codecs | 10/10 CTest passed, including installed C/C++ consumers |
 | Linux x86-64 (WSL2 Ubuntu 24.04) | GCC/G++ 13.3.0, CMake 3.28.3, GNU Make 4.3 | Shared, `Release`, warnings as errors, both codecs | 10/10 CTest passed, including installed C/C++ consumers |
-| Linux x86-64 (WSL2 Ubuntu 24.04) | GCC/G++ 13.3.0 with `-fsanitize=address,undefined` | Static, `Debug`, warnings as errors, both codecs | 9/9 C unit/integration tests passed; install-consumer test excluded from the sanitizer build |
+| Linux x86-64 (WSL2 Ubuntu 24.04) | GCC/G++ 13.3.0 with `-fsanitize=address,undefined` | Static, `Debug`, warnings as errors, both codecs | 9/9 C unit/integration tests passed; install consumer excluded from this run with `ctest -E` |
 
 The Linux sanitizer run used `ASAN_OPTIONS=detect_leaks=1` and
-`UBSAN_OPTIONS=halt_on_error=1`. No ASan, LeakSanitizer, or UBSan report was
-produced. The install-consumer test is intentionally run in the non-sanitized
-static and shared builds; external consumers do not inherit the parent's
-sanitizer link flags.
+`UBSAN_OPTIONS=halt_on_error=1`, and invoked
+`ctest --test-dir .build/linux-asan --output-on-failure -E quirewise_ir_install_consumer`.
+No ASan, LeakSanitizer, or UBSan report was produced. The install consumer
+remains registered in the sanitizer build, but it is intentionally run only in
+the non-sanitized static and shared builds: external consumers do not inherit
+the parent build's sanitizer link flags.
 
 The regular tests run from both an isolated build directory and the installed
 package consumer. Tests include:
@@ -37,8 +39,9 @@ package consumer. Tests include:
   success/malformed cases, optional opaque chunk preservation, and
   text→binary→text semantic/byte round trips;
 - the frozen `tests/vectors/minimal.qwir`/`minimal.qwb` pair: the vector test
-  decodes text and binary, checks every scalar value kind, a block and an
-  operation, and compares exact 566-byte QWB output in both directions;
+  decodes text and binary, checks every scalar value kind (including a bare
+  bytes value), a bytes-typed block reference, a block and an operation, and
+  compares exact 586-byte QWB output in both directions;
 - an out-of-tree installed CMake package with one C11 and one C++11 consumer
   using only `find_package(QuirewiseIr CONFIG REQUIRED)` and
   `Quirewise::Ir`.
@@ -47,6 +50,54 @@ Both optional-codec combinations were also built and tested on Windows in
 static `Release`: text-only and binary-only each passed 6/6 tests, including
 their installed consumer. The install prefix correctly omits the disabled
 codec header/symbols.
+
+## Verification commands
+
+The representative Windows commands (run from the repository root in
+PowerShell) were:
+
+```powershell
+cmake -S . -B .build/release-static -G Ninja -DCMAKE_BUILD_TYPE=Release `
+  -DQUIREWISE_IR_BUILD_EXAMPLES=ON -DQUIREWISE_IR_WARNINGS_AS_ERRORS=ON
+cmake --build .build/release-static
+ctest --test-dir .build/release-static --output-on-failure
+
+cmake -S . -B .build/shared -G Ninja -DCMAKE_BUILD_TYPE=Release `
+  -DQUIREWISE_IR_BUILD_SHARED=ON -DQUIREWISE_IR_WARNINGS_AS_ERRORS=ON
+cmake --build .build/shared
+ctest --test-dir .build/shared --output-on-failure
+```
+
+The Linux verification (WSL2, from the same mount) was:
+
+```sh
+cmake -S . -B .build/linux-static -DCMAKE_BUILD_TYPE=Release \
+  -DQUIREWISE_IR_WARNINGS_AS_ERRORS=ON
+cmake --build .build/linux-static -j 4
+ctest --test-dir .build/linux-static --output-on-failure
+
+cmake -S . -B .build/linux-shared -DCMAKE_BUILD_TYPE=Release \
+  -DQUIREWISE_IR_BUILD_SHARED=ON -DQUIREWISE_IR_WARNINGS_AS_ERRORS=ON
+cmake --build .build/linux-shared -j 4
+ctest --test-dir .build/linux-shared --output-on-failure
+
+cmake -S . -B .build/linux-asan -DCMAKE_BUILD_TYPE=Debug \
+  -DQUIREWISE_IR_WARNINGS_AS_ERRORS=ON \
+  -DCMAKE_C_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' \
+  -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer' \
+  -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined'
+cmake --build .build/linux-asan -j 4
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 \
+  ctest --test-dir .build/linux-asan --output-on-failure \
+    -E quirewise_ir_install_consumer
+```
+
+Optional-codec runs use the same static configure line with
+`-DQUIREWISE_IR_BUILD_TEXT=OFF -DQUIREWISE_IR_BUILD_BINARY=ON` or the inverse,
+then `cmake --build` and `ctest`; each passes 6/6 tests including the install
+consumer. The export checks were `nm -D --defined-only`/`readelf -d` on
+`libquirewise_ir.so` and `objdump -p`/`nm` on the Windows DLL and static
+archive.
 
 ## Isolated package and linkage evidence
 

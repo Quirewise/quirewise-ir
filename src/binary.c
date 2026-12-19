@@ -902,6 +902,7 @@ QwirStatus qwir_binary_decode(QwirContext *context, const uint8_t *data, size_t 
     uint32_t count = 0;
     uint32_t graph_count = 0;
     uint32_t graph_index = 0;
+    uint32_t block_chunk_count = 0;
     uint64_t last_block_id = 0;
 
     if (out_snapshot != NULL) {
@@ -999,9 +1000,15 @@ QwirStatus qwir_binary_decode(QwirContext *context, const uint8_t *data, size_t 
         }
         previous_end = entry->offset + entry->length;
         if (entry->type == BIN_CHUNK_GRAPH) {
+            if (entry->id != 0) {
+                status = qwir__diag(context, QWIR_E_CORRUPT,
+                                    "binary GRAPH chunk must have id zero");
+                goto cleanup;
+            }
             graph_count++;
             graph_index = index;
         } else if (entry->type == BIN_CHUNK_BLOCK) {
+            block_chunk_count++;
             if ((entry->flags & BIN_CHUNK_FLAG_REQUIRED) == 0) {
                 /* Known chunks are understood whether or not they are marked
                  * required; required is a forward-compatibility hint for
@@ -1017,6 +1024,11 @@ QwirStatus qwir_binary_decode(QwirContext *context, const uint8_t *data, size_t 
     if (graph_count != 1) {
         status = qwir__diag(context, QWIR_E_CORRUPT,
                             "binary file must contain exactly one graph chunk");
+        goto cleanup;
+    }
+    if (block_chunk_count != 0 && (required_caps & BIN_CAP_BLOCKS) == 0) {
+        status = qwir__diag(context, QWIR_E_CORRUPT,
+                            "binary file has block chunks without the BLOCKS capability");
         goto cleanup;
     }
 

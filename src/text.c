@@ -1114,6 +1114,16 @@ static QwirStatus txt_parse_value(TextParser *parser, QwirValue *out_value)
         return QWIR_OK;
     }
     case TT_IDENT:
+        if (txt_peek(parser, 1)->kind == TT_COLON && txt_peek(parser, 2)->kind == TT_AT) {
+            QwirObjectId object;
+            QwirTypeId type;
+            QwirStatus status = txt_parse_object_ref(parser, &object, &type);
+            if (status != QWIR_OK) {
+                return status;
+            }
+            *out_value = qwir_value_object_ref(type, object);
+            return QWIR_OK;
+        }
         if (txt_token_is(parser, first, "true") || txt_token_is(parser, first, "false")) {
             txt_advance(parser);
             *out_value = qwir_value_bool(txt_token_is(parser, first, "true"));
@@ -1132,16 +1142,6 @@ static QwirStatus txt_parse_value(TextParser *parser, QwirValue *out_value)
                 return status;
             }
             *out_value = qwir_value_bytes(data, size);
-            return QWIR_OK;
-        }
-        if (txt_peek(parser, 1)->kind == TT_COLON && txt_peek(parser, 2)->kind == TT_AT) {
-            QwirObjectId object;
-            QwirTypeId type;
-            QwirStatus status = txt_parse_object_ref(parser, &object, &type);
-            if (status != QWIR_OK) {
-                return status;
-            }
-            *out_value = qwir_value_object_ref(type, object);
             return QWIR_OK;
         }
         return txt_error_at(parser, first, QWIR_E_SYNTAX,
@@ -1456,7 +1456,7 @@ static QwirStatus txt_parse_object(TextParser *parser)
             return txt_error_at(parser, item, QWIR_E_SYNTAX,
                                 "unexpected end of input inside object body");
         }
-        if (txt_token_is(parser, item, "link")) {
+        if (txt_token_is(parser, item, "link") && txt_peek(parser, 1)->kind != TT_EQUAL) {
             char relation_name[256];
             const QwirRelationRecord *relation = NULL;
             QwirObjectId target;
@@ -2144,7 +2144,7 @@ static const char *text_writer_object_symbol(const TextWriter *writer,
         return NULL;
     }
     base_length = strlen(base);
-    for (prefix = 0; prefix <= 32; prefix++) {
+    for (prefix = 0; prefix + base_length < capacity; prefix++) {
         uint32_t index;
         bool collision = false;
         if (prefix + base_length >= capacity) {

@@ -19,6 +19,7 @@ static const char vector_text[] =
     "  @item : org.quirewise.vector:Item@1 {\n"
     "    width = 10pt;\n"
     "    payload = $bytes1[0, 3];\n"
+    "    raw = hex \"00ff\";\n"
     "    note = \"v\";\n"
     "    count = 2;\n"
     "    enabled = true;\n"
@@ -31,17 +32,18 @@ static const char vector_text[] =
 
 static QwirStatus define_vector_type(QwirContext *context, QwirTypeId *out_type)
 {
-    static const char *const names[9] = {
-        "width", "payload", "note", "count", "enabled", "ratio", "pixels", "angle", "duration"
+    static const char *const names[10] = {
+        "width", "payload", "raw", "note", "count", "enabled", "ratio", "pixels",
+        "angle", "duration"
     };
-    static const QwirTypeId types[9] = {
-        QWIR_TYPE_LENGTH, QWIR_TYPE_BYTES, QWIR_TYPE_STRING, QWIR_TYPE_INT, QWIR_TYPE_BOOL,
-        QWIR_TYPE_FLOAT, QWIR_TYPE_PIXELS, QWIR_TYPE_ANGLE, QWIR_TYPE_DURATION
+    static const QwirTypeId types[10] = {
+        QWIR_TYPE_LENGTH, QWIR_TYPE_BYTES, QWIR_TYPE_BYTES, QWIR_TYPE_STRING, QWIR_TYPE_INT,
+        QWIR_TYPE_BOOL, QWIR_TYPE_FLOAT, QWIR_TYPE_PIXELS, QWIR_TYPE_ANGLE, QWIR_TYPE_DURATION
     };
-    QwirPropertyDecl properties[9];
+    QwirPropertyDecl properties[10];
     QwirTypeDecl declaration;
     uint32_t index;
-    for (index = 0; index < 9; index++) {
+    for (index = 0; index < 10; index++) {
         properties[index].name = names[index];
         properties[index].type = types[index];
         properties[index].flags = index == 0 ? QWIR_PROPERTY_REQUIRED : 0;
@@ -54,7 +56,7 @@ static QwirStatus define_vector_type(QwirContext *context, QwirTypeId *out_type)
     declaration.version = 1;
     declaration.kind = QWIR_TYPE_KIND_OBJECT;
     declaration.properties = properties;
-    declaration.property_count = 9;
+    declaration.property_count = 10;
     return qwir_context_define_type(context, &declaration, out_type);
 }
 
@@ -80,6 +82,10 @@ static int check_vector_snapshot(QwirContext *context, QwirTypeId item_type,
     CHECK(value.type == QWIR_TYPE_BYTES && value.kind == QWIR_VALUE_BLOCK_REF &&
           value.as.block.block == 1 && value.as.block.offset == 0 &&
           value.as.block.length == 3);
+    CHECK_OK(qwir_snapshot_get_property(snapshot, item, "raw", &value));
+    CHECK(value.type == QWIR_TYPE_BYTES && value.kind == QWIR_VALUE_BYTES &&
+          value.as.bytes.size == 2 && value.as.bytes.data[0] == 0x00 &&
+          value.as.bytes.data[1] == 0xff);
     CHECK_OK(qwir_snapshot_get_property(snapshot, item, "note", &value));
     CHECK(value.kind == QWIR_VALUE_STRING && value.as.string.size == 1 &&
           value.as.string.data[0] == 'v');

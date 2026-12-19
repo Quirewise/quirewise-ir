@@ -285,9 +285,11 @@ duplicate symbol check.
 - A value reference is `qwir_value_value_ref(result_type, operation_id)`.
   Having one operation consume another's result is a dependency edge. Commit
   rejects self-dependency and any dependency cycle; shared outputs are
-  ordinary immutable values with one producing operation. Operation inputs
-  may reference any existing object/value before commit; forward references
-  created through the C API are checked at commit if needed by the codec.
+  ordinary immutable values with one producing operation. Through the C API,
+  each input/parameter is prechecked immediately: its object/value target must
+  already exist and a block range must be valid. The decoders use a private
+  staging flag to permit forward references while loading a complete file,
+  then clear that flag before the final full commit validation.
 
 ### Blocks
 

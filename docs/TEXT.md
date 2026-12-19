@@ -264,4 +264,7 @@ intended as an editable semantic representation.
   structured code/object/value and message but may have `line == 0`.
 - Text syntax is **not frozen** in 0.1. Future incompatible changes will be
   gated by a new version token or a separate compatibility path; no automatic
-  upgrade is promised yet.
+  upgrade is promised yet. The frozen prototype fixture
+  [`tests/vectors/minimal.qwir`](../tests/vectors/minimal.qwir) is paired with
+  [`minimal.qwb`](../tests/vectors/minimal.qwb) and must be updated only with a
+  deliberate format/fixture decision.

@@ -139,7 +139,8 @@ The CTest suite covers strict C11 compilation, types and relations, object and
 operation graph validation, single-writer transactions, copy-on-write block
 sharing, stable ids, failed commits, allocation failure at every managed
 allocation point, text/binary/interchange round trips, malformed binary input,
-and a real `find_package` consumer of an installed prefix in C and C++.
+`tests/vectors/minimal.qwir`/`.qwb` frozen-vector parity, and a real
+`find_package` consumer of an installed prefix in C and C++.
 
 The current verified matrix is x86-64 Windows (MinGW-w64 GCC 15.2, Ninja) and
 x86-64 Linux (GCC 13.3, WSL2 Ubuntu 24.04), static and shared, with Linux

@@ -141,6 +141,7 @@ if(BUILD_TESTING)
     if(QUIREWISE_IR_BUILD_TEXT AND QUIREWISE_IR_BUILD_BINARY)
         qwir_test(quirewise_ir_interchange_test tests/interchange_test.c)
         qwir_test(quirewise_ir_io_memory_test tests/io_memory_test.c)
+        qwir_test(quirewise_ir_vector_test tests/vector_test.c)
     endif()
 
     include(CheckLanguage)

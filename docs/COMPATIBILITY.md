@@ -8,11 +8,12 @@ untested platforms.
 
 | Host | Compiler / tools | Configuration | Result |
 |---|---|---|---|
-| Windows x86-64 | MinGW-w64 GCC 15.2.0, CMake 3.29.2, Ninja 1.12.0 | Static, `Debug`, warnings as errors, both codecs | 9/9 CTest passed, including installed C/C++ consumers |
-| Windows x86-64 | MinGW-w64 GCC 15.2.0, CMake 3.29.2, Ninja 1.12.0 | Shared, `Release`, warnings as errors, both codecs | 9/9 CTest passed, including installed C/C++ consumers |
-| Linux x86-64 (WSL2 Ubuntu 24.04) | GCC/G++ 13.3.0, CMake 3.28.3, GNU Make 4.3 | Static, `Release`, warnings as errors, both codecs | 9/9 CTest passed, including installed C/C++ consumers |
-| Linux x86-64 (WSL2 Ubuntu 24.04) | GCC/G++ 13.3.0, CMake 3.28.3, GNU Make 4.3 | Shared, `Release`, warnings as errors, both codecs | 9/9 CTest passed, including installed C/C++ consumers |
-| Linux x86-64 (WSL2 Ubuntu 24.04) | GCC/G++ 13.3.0 with `-fsanitize=address,undefined` | Static, `Debug`, warnings as errors, both codecs | 8/8 C unit/integration tests passed; install-consumer test excluded from the sanitizer build |
+| Windows x86-64 | MinGW-w64 GCC 15.2.0, CMake 3.29.2, Ninja 1.12.0 | Static, `Debug`, warnings as errors, both codecs | 10/10 CTest passed, including installed C/C++ consumers |
+| Windows x86-64 | MinGW-w64 GCC 15.2.0, CMake 3.29.2, Ninja 1.12.0 | Static, `Release`, warnings as errors, both codecs and examples | 10/10 CTest passed, including installed C/C++ consumers |
+| Windows x86-64 | MinGW-w64 GCC 15.2.0, CMake 3.29.2, Ninja 1.12.0 | Shared, `Release`, warnings as errors, both codecs | 10/10 CTest passed, including installed C/C++ consumers |
+| Linux x86-64 (WSL2 Ubuntu 24.04) | GCC/G++ 13.3.0, CMake 3.28.3, GNU Make 4.3 | Static, `Release`, warnings as errors, both codecs | 10/10 CTest passed, including installed C/C++ consumers |
+| Linux x86-64 (WSL2 Ubuntu 24.04) | GCC/G++ 13.3.0, CMake 3.28.3, GNU Make 4.3 | Shared, `Release`, warnings as errors, both codecs | 10/10 CTest passed, including installed C/C++ consumers |
+| Linux x86-64 (WSL2 Ubuntu 24.04) | GCC/G++ 13.3.0 with `-fsanitize=address,undefined` | Static, `Debug`, warnings as errors, both codecs | 9/9 C unit/integration tests passed; install-consumer test excluded from the sanitizer build |
 
 The Linux sanitizer run used `ASAN_OPTIONS=detect_leaks=1` and
 `UBSAN_OPTIONS=halt_on_error=1`. No ASan, LeakSanitizer, or UBSan report was
@@ -35,9 +36,17 @@ package consumer. Tests include:
 - QWIR text success/failure cases, canonical re-encode equality, QWB binary
   success/malformed cases, optional opaque chunk preservation, and
   text→binary→text semantic/byte round trips;
+- the frozen `tests/vectors/minimal.qwir`/`minimal.qwb` pair: the vector test
+  decodes text and binary, checks every scalar value kind, a block and an
+  operation, and compares exact 566-byte QWB output in both directions;
 - an out-of-tree installed CMake package with one C11 and one C++11 consumer
   using only `find_package(QuirewiseIr CONFIG REQUIRED)` and
   `Quirewise::Ir`.
+
+Both optional-codec combinations were also built and tested on Windows in
+static `Release`: text-only and binary-only each passed 6/6 tests, including
+their installed consumer. The install prefix correctly omits the disabled
+codec header/symbols.
 
 ## Isolated package and linkage evidence
 

@@ -277,4 +277,9 @@ QWB 0.1 is a **prototype test format**, not a published standard:
 - incompatible changes must use a new major version or new required capability
   bits, and readers must not silently accept an unknown required feature;
 - no interoperability certification or third-party implementation claim exists
-  yet. Test vectors used by the repository are prototype fixtures only.
+  yet. The frozen prototype fixture
+  [`tests/vectors/minimal.qwb`](../tests/vectors/minimal.qwb) (566 bytes) is
+  paired with [`minimal.qwir`](../tests/vectors/minimal.qwir) and pinned by
+  `quirewise_ir_vector_test`; it exercises both codecs, every scalar value
+  kind, one block, and one operation. Changing it requires an explicit
+  protocol/fixture decision, not an incidental test update.

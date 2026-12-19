@@ -212,6 +212,7 @@ implementation:
 - The package has no install-time external dependencies. CMake 3.21+ and a
   C11 compiler are needed to build; C++11 is needed only for C++ tests or
   examples.
-- The package is local/non-default in this workspace. Publishing, remote
-  push, package release, and a distribution licence require separate
-  authorization.
+- The package is MIT-licensed (see `LICENSE`) and is registered as a
+  non-baseline public package. Remote pushes and package releases use the
+  reviewed Check locks and workflow; release still requires separate release
+  evidence and a tag.

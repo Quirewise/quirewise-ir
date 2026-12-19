@@ -42,4 +42,5 @@ Initial local prototype of the standalone Quirewise IR repository.
 - Text syntax and the binary wire format are experimental and not frozen.
 - `0.x` is a prototype line; no long-term ABI/API compatibility is promised
   before 1.0. Public ABI version is 1 within this release line.
-- No public redistribution licence is granted yet.
+- MIT License added in `LICENSE`; package release and publication governance
+  remain separate reviewed steps.

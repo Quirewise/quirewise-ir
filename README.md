@@ -10,8 +10,8 @@ Quirewise Types, Core, PDF, the CLI, or any codec package.
 **Status:** local prototype `0.1.0`, public ABI version `1`, QWIR text syntax
 `0.1`, QWB binary major/minor `0.1`. The interfaces are implemented and tested,
 but this is not a 1.0 stability promise and the wire formats are not frozen.
-Remote publishing and a distribution licence require a separate decision; no
-licence is granted by this prototype.
+The repository is licensed under the MIT License (see `LICENSE`); remote
+publication and package releases remain separate reviewed governance steps.
 
 ## Quick start
 
@@ -160,6 +160,6 @@ architectures are not verified. Details and exact commands are in
 
 ## Licence
 
-This is an internal local prototype. No licence is granted or implied for
-redistribution; the repository has no `LICENSE` file because that decision is
-still pending.
+MIT License (see [LICENSE](LICENSE)); Copyright (c) 2026 Quirewise contributors.
+The prototype has no Quirewise dependencies of its own and does not grant
+rights to other repositories' assets or third-party components.

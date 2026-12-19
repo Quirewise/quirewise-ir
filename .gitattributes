@@ -1,0 +1,2 @@
+tests/vectors/*.qwir text eol=lf
+tests/vectors/*.qwb binary

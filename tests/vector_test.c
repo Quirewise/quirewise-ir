@@ -113,6 +113,17 @@ static int check_vector_snapshot(QwirContext *context, QwirTypeId item_type,
     return 0;
 }
 
+static int matches_fixture(const char *path, const void *bytes, size_t size)
+{
+    const unsigned char *expected = (const unsigned char *)bytes;
+    FILE *file = fopen(path, "rb");
+    if (file == NULL) return 0;
+    size_t i = 0;
+    while (i < size && fgetc(file) == expected[i]) ++i;
+    int equal = i == size && fgetc(file) == EOF && !ferror(file);
+    return fclose(file) == 0 && equal;
+}
+
 int main(void)
 {
     QwirContext *context = NULL;
@@ -129,6 +140,8 @@ int main(void)
     size_t text_size = 0;
     size_t text_again_size = 0;
 
+    CHECK(matches_fixture("minimal.qwir", vector_text, sizeof(vector_text) - 1));
+    CHECK(matches_fixture("minimal.qwb", qw_vector_qwb, qw_vector_qwb_size));
     CHECK_OK(qwir_context_create(NULL, &context));
     CHECK_OK(define_vector_type(context, &item_type));
     CHECK_OK(qwir_text_decode(context, vector_text, strlen(vector_text), &from_text));

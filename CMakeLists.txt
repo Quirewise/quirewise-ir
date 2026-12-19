@@ -27,7 +27,7 @@ set(QWIR_SOURCES
     src/transaction.c
     src/validate.c)
 if(QUIREWISE_IR_BUILD_TEXT)
-    list(APPEND QWIR_SOURCES src/text.c)
+    list(APPEND QWIR_SOURCES src/text.c src/text_lexer.c src/text_writer.c)
 endif()
 if(QUIREWISE_IR_BUILD_BINARY)
     list(APPEND QWIR_SOURCES src/binary.c)
@@ -142,6 +142,8 @@ if(BUILD_TESTING)
         qwir_test(quirewise_ir_interchange_test tests/interchange_test.c)
         qwir_test(quirewise_ir_io_memory_test tests/io_memory_test.c)
         qwir_test(quirewise_ir_vector_test tests/vector_test.c)
+        set_tests_properties(quirewise_ir_vector_test PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors")
     endif()
 
     include(CheckLanguage)

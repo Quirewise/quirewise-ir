@@ -4,6 +4,11 @@ This is the 0.1 prototype verification record and compatibility statement.
 It describes what was actually built and exercised, not a guarantee for
 untested platforms.
 
+Final8 addendum (2026-12-26): MSVC 19.51 x64 C11 and Clang-18 Linux
+full-static builds were exercised; IR passed 10/10 tests and 91 exports on
+MSVC. The matrix below remains the original 0.1 record; macOS, 32-bit,
+big-endian and non-x86 remain unverified.
+
 ## Verified native matrix
 
 | Host | Compiler / tools | Configuration | Result |
@@ -212,7 +217,7 @@ implementation:
 - The package has no install-time external dependencies. CMake 3.21+ and a
   C11 compiler are needed to build; C++11 is needed only for C++ tests or
   examples.
-- The package is MIT-licensed (see `LICENSE`) and is registered as a
+- The package is Apache-2.0-licensed (see `LICENSE`) and is registered as a
   non-baseline public package. Remote pushes and package releases use the
   reviewed Check locks and workflow; release still requires separate release
   evidence and a tag.

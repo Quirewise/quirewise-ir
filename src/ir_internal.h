@@ -5,6 +5,15 @@
 
 #include <stdarg.h>
 #include <stdatomic.h>
+#include <stddef.h>
+
+#if defined(_MSC_VER)
+typedef __declspec(align(16)) struct {
+    unsigned char bytes[16];
+} QwIrMaxAlign;
+#else
+typedef max_align_t QwIrMaxAlign;
+#endif
 
 #define QWIR_DIAG_CAPACITY 256u
 #define QWIR_FIRST_CUSTOM_TYPE 0x00010000u

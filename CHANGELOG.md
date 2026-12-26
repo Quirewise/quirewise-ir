@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.1.0 - 2026-12-19
+## 0.1.0
+
+### MSVC C11 alignment
+
+- MSVC C11 builds use an aligned header type for IR context/test storage.
+
+### On-demand paged package
+
+- Added optional `quirewise/ir/paged.h` QWP 1.0 on-demand container: header +
+  CRC-protected index, independently checksummed page/resource payloads,
+  typed resource deduplication, bounded LRU page/resource caches, detailed
+  I/O/load/cache stats, copy-on-write page replacement and deterministic save
+  with raw-copy accounting. Existing QWIR/QWB behavior is unchanged.
+
+### Initial library
 
 Initial local prototype of the standalone Quirewise IR repository.
 
@@ -42,5 +56,5 @@ Initial local prototype of the standalone Quirewise IR repository.
 - Text syntax and the binary wire format are experimental and not frozen.
 - `0.x` is a prototype line; no long-term ABI/API compatibility is promised
   before 1.0. Public ABI version is 1 within this release line.
-- MIT License added in `LICENSE`; package release and publication governance
+- Apache-2.0 License added in `LICENSE`; package release and publication governance
   remain separate reviewed steps.

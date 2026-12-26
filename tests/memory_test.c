@@ -15,7 +15,7 @@ typedef union TrackingHeader {
     struct {
         size_t size;
     } fields;
-    max_align_t alignment;
+    QwIrTestMaxAlign alignment;
 } TrackingHeader;
 
 static void *tracking_alloc(void *user_data, size_t size)

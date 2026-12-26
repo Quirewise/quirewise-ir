@@ -6,6 +6,14 @@
 #include <stdio.h>
 #include <string.h>
 
+#if defined(_MSC_VER)
+typedef __declspec(align(16)) struct {
+    unsigned char bytes[16];
+} QwIrTestMaxAlign;
+#else
+typedef max_align_t QwIrTestMaxAlign;
+#endif
+
 #define CHECK(condition)                                                           \
     do {                                                                           \
         if (!(condition)) {                                                        \

@@ -10,7 +10,7 @@ Quirewise Types, Core, PDF, the CLI, or any codec package.
 **Status:** local prototype `0.1.0`, public ABI version `1`, QWIR text syntax
 `0.1`, QWB binary major/minor `0.1`. The interfaces are implemented and tested,
 but this is not a 1.0 stability promise and the wire formats are not frozen.
-The repository is licensed under the MIT License (see `LICENSE`); remote
+The repository is licensed under the Apache-2.0 License (see `LICENSE`); remote
 publication and package releases remain separate reviewed governance steps.
 
 ## Quick start
@@ -125,6 +125,9 @@ the releasing thread. See [docs/API.md](docs/API.md) for the full contracts.
 - [QWB binary, version 0.1](docs/BINARY.md): header, capability bits, chunk
   directory, type/value encodings, graph payload, block chunks, and opaque
   optional chunk preservation.
+- [QWP paged package, version 1.0](docs/PAGED.md): optional on-demand
+  page/resource container with a header+index open path, per-payload CRC,
+  bounded LRU caches, copy-on-write page replacement and deterministic save.
 
 Both decoders require custom types and relations to be registered on the
 context before decoding; unknown professional dialects are not silently
@@ -142,11 +145,12 @@ allocation point, text/binary/interchange round trips, malformed binary input,
 `tests/vectors/minimal.qwir`/`.qwb` frozen-vector parity, and a real
 `find_package` consumer of an installed prefix in C and C++.
 
-The current verified matrix is x86-64 Windows (MinGW-w64 GCC 15.2, Ninja) and
+The original verified matrix is x86-64 Windows (MinGW-w64 GCC 15.2, Ninja) and
 x86-64 Linux (GCC 13.3, WSL2 Ubuntu 24.04), static and shared, with Linux
-ASan/UBSan debug tests. MSVC, Clang, 32-bit, big-endian, and non-x86
-architectures are not verified. Details and exact commands are in
-[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+ASan/UBSan debug tests. This release adds MSVC 19.51 x64 (10/10 IR
+tests; 91 exports) and Clang-18 Linux full-static coverage. macOS, 32-bit,
+big-endian, and non-x86 architectures are not verified. Details and exact
+commands are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Documentation index
 
@@ -160,6 +164,6 @@ architectures are not verified. Details and exact commands are in
 
 ## Licence
 
-MIT License (see [LICENSE](LICENSE)); Copyright (c) 2026 Quirewise contributors.
+Apache-2.0 License (see [LICENSE](LICENSE)); Copyright (c) 2026 Quirewise contributors.
 The prototype has no Quirewise dependencies of its own and does not grant
 rights to other repositories' assets or third-party components.

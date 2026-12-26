@@ -11,6 +11,7 @@ include(CTest)
 option(QUIREWISE_IR_BUILD_SHARED "Build quirewise_ir as a shared library" OFF)
 option(QUIREWISE_IR_BUILD_TEXT "Compile the QWIR text codec prototype" ON)
 option(QUIREWISE_IR_BUILD_BINARY "Compile the QWB binary codec prototype" ON)
+option(QUIREWISE_IR_BUILD_PAGED "Compile the on-demand QWP paged package" ON)
 option(QUIREWISE_IR_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 option(QUIREWISE_IR_BUILD_EXAMPLES "Build example programs" OFF)
 
@@ -31,6 +32,9 @@ if(QUIREWISE_IR_BUILD_TEXT)
 endif()
 if(QUIREWISE_IR_BUILD_BINARY)
     list(APPEND QWIR_SOURCES src/binary.c)
+endif()
+if(QUIREWISE_IR_BUILD_PAGED)
+    list(APPEND QWIR_SOURCES src/paged.c)
 endif()
 
 add_library(quirewise_ir ${QWIR_LIBRARY_TYPE} ${QWIR_SOURCES})
@@ -94,6 +98,9 @@ endif()
 if(QUIREWISE_IR_BUILD_BINARY)
     install(FILES include/quirewise/ir/binary.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/quirewise/ir)
 endif()
+if(QUIREWISE_IR_BUILD_PAGED)
+    install(FILES include/quirewise/ir/paged.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/quirewise/ir)
+endif()
 install(EXPORT QuirewiseIrTargets
     NAMESPACE Quirewise::
     FILE QuirewiseIrTargets.cmake
@@ -113,11 +120,11 @@ install(FILES
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/QuirewiseIr)
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
-    install(FILES README.md CHANGELOG.md
-        DESTINATION ${CMAKE_INSTALL_DOCDIR})
+    install(FILES README.md CHANGELOG.md VERSION LICENSE
+        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/quirewise-ir)
 endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/docs")
-    install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DOCDIR})
+    install(DIRECTORY docs/ DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/quirewise-ir)
 endif()
 
 if(BUILD_TESTING)
@@ -144,6 +151,9 @@ if(BUILD_TESTING)
         qwir_test(quirewise_ir_vector_test tests/vector_test.c)
         set_tests_properties(quirewise_ir_vector_test PROPERTIES
             WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors")
+    endif()
+    if(QUIREWISE_IR_BUILD_PAGED)
+        qwir_test(quirewise_ir_paged_test tests/paged_test.c)
     endif()
 
     include(CheckLanguage)

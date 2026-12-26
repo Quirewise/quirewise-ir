@@ -18,7 +18,7 @@ typedef union IoHeader {
     struct {
         size_t size;
     } fields;
-    max_align_t alignment;
+    QwIrTestMaxAlign alignment;
 } IoHeader;
 
 static void *io_alloc(void *user_data, size_t size)

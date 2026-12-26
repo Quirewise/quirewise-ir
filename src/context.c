@@ -13,7 +13,7 @@ typedef union QwirMemHeader {
         size_t size;
         uint64_t magic;
     } fields;
-    max_align_t alignment;
+    QwIrMaxAlign alignment;
 } QwirMemHeader;
 
 static void *qwir_default_alloc(void *user_data, size_t size)
